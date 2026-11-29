@@ -1,0 +1,3 @@
+- [x] ALU + Register File
+- [ ] PC + Instruction Fetch
+- [ ] Control Unit
