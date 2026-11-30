@@ -15,11 +15,12 @@
 // this controls the flow of data, alu operation
 // and pc_next value
 
+// how do we handle TRAP and RTI calls? FOR LATER IG
+
 module lc3_control (
     input logic [3:0] opcode,
     input logic instr5, input logic instr11,
     // 16 bit program counter for addressing n stuff
-    input logic [15:0] pc,
     // register file controls
     output logic re1, re2, we1,
     output logic ra1_control,
@@ -29,7 +30,7 @@ module lc3_control (
     // alu controls
     output logic [1:0] alu_control,
     output logic alu_src_a_control,
-    output logic [1:0] alu_src_b_control,
+    output logic [2:0] alu_src_b_control,
     // data memory controls
     output logic data_re1, data_re2, data_we1,
     output logic data_ra1_control,
@@ -42,7 +43,6 @@ module lc3_control (
     // pc next control signal
     output logic [1:0] pc_next_control
 );
-    assign pc_plus_1 = pc + 1;
     always_comb begin
         // default values
         re1 = 0; re2 = 0; we1 = 0;
@@ -241,7 +241,7 @@ module lc3_control (
                 // data memory controls
                 data_re1 = 0; data_re2 = 0; data_we1 = 1;
                 data_wa1_control = 0; // alu_result
-                data_wd1_control = 0; // rd1
+                data_wd1_control = 1; // rd2
                 end
             4'b1100:
                 begin
@@ -255,7 +255,7 @@ module lc3_control (
                 end
             4'b0100:
                 begin
-                    if (instr11 == 0) begin
+                    if (instr11 == 1) begin
                         // JSR
                         // write PC+1 to R7
                         // pc_next = PC + 1 + PCoffset11
