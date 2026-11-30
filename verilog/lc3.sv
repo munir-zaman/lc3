@@ -29,23 +29,30 @@ module lc3 (
     logic [3:0] opcode;
     logic instr5, instr11;
     logic [2:0] instr_nzp;
-    opcode = instr[15:12];
-    instr11 = instr[11]; instr5 = instr[5];
-    instr_nzp = instr[11:9]
+    assign opcode = instr[15:12];
+    assign instr11 = instr[11]; instr5 = instr[5];
+    assign instr_nzp = instr[11:9]
 
     // dr, sr, sr1, sr2, imm5, PCoffset9, PCoffset11, offset6, BaseR
     logic [2:0] dr, sr, sr1, sr2, BaseR;
-    dr = instr[11:9];
-    sr = instr[11:9]; sr1 = instr[8:6]; sr2 = instr[2:0];
-    BaseR = instr[8:6];
+    assign dr = instr[11:9];
+    assign sr = instr[11:9]; 
+    assign sr1 = instr[8:6]; 
+    assign sr2 = instr[2:0];
+    assign BaseR = instr[8:6];
 
     // **sign extended** immediate and offset values
     logic [15:0] imm5, PCoffset9, PCoffset11, offset6;
     // temp values
-    logic [4:0] _imm5 = instr[4:0];
-    logic [5:0] _offset6 = instr[5:0];
-    logic [8:0] _PCoffset9 = instr[8:0];
-    logic [10:0] _PCoffset11 = instr[10:0];
+    logic [4:0] _imm5;
+    logic [5:0] _offset6;
+    logic [8:0] _PCoffset9;
+    logic [10:0] _PCoffset11;
+
+    assign _imm5 = instr[4:0];
+    assign _offset6 = instr[5:0];
+    assign _PCoffset9 = instr[8:0];
+    assign _PCoffset11 = instr[10:0];
 
     // sign extend the temp values
     .sign_extend #(
@@ -194,5 +201,20 @@ module lc3 (
         .alu_src_a(alu_src_a), .alu_src_b(alu_src_b),
         .alu_result(alu_result)
     );
+
+    // PC Next Logic
+
+    always_comb begin
+        case (pc_next_control)
+            2'd0:
+                pc_next = pc_plus_1;
+            2'd1:
+                pc_next = rd1;
+            2'd2:
+                pc_next = alu_result;
+            default:
+                pc_next = pc_plus_1;
+        endcase
+    end
     
 endmodule
