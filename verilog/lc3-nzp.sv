@@ -19,14 +19,16 @@ module lc3_nzp (
             nzp <= 0;
         end
         else begin
-            if (nzp_data[15] == 1) begin
-                nzp[2] <= 1; // N
-            end
-            if (nzp_data == 0) begin
-                nzp[1] <= 1; // Z
-            end
-            if (nzp_data != 0 && nzp_data[15] != 1) begin
-                nzp[0] <= 1; // P
+            if (nzp_we) begin
+                if (nzp_data[15] == 1) begin
+                    nzp[2] <= 1; // N
+                end
+                if (nzp_data == 0) begin
+                    nzp[1] <= 1; // Z
+                end
+                if (nzp_data != 0 && nzp_data[15] != 1) begin
+                    nzp[0] <= 1; // P
+                end
             end
         end
     end
