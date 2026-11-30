@@ -16,7 +16,7 @@ module lc3_nzp (
     // nzp should update on the next rising edge
     always @(posedge clk, posedge reset) begin
         if (reset) begin
-            nzp <= 0;
+            nzp <= 3'b010;
         end
         else begin
             if (nzp_we) begin
