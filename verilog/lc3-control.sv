@@ -19,7 +19,9 @@
 
 module lc3_control (
     input logic [3:0] opcode,
-    input logic instr5, input logic instr11,
+    input logic instr5, input logic instr11, 
+    // instr_nzp = instr[11:9]
+    input logic [2:0] nzp, input logic [2:0] instr_nzp, 
     // 16 bit program counter for addressing n stuff
     // register file controls
     output logic re1, re2, we1,
@@ -42,7 +44,10 @@ module lc3_control (
     output logic nzp_data_control,
     // pc next control signal
     output logic [1:0] pc_next_control
-);
+);  
+
+    logic br_cond;
+
     always_comb begin
         // default values
         re1 = 0; re2 = 0; we1 = 0;
@@ -293,12 +298,25 @@ module lc3_control (
                 begin
                 // BR
                 // Move to Branch Location 
-                // If nzp is properly set
-                // for now, lets just do this by selecting 
-                // br_addr on pc_next
-                // where br_addr will be determined somewhere else
-                // idk how to better approach this
-                pc_next_control = 3; // Selects br_addr
+                // If nzp is properly set (any one of the bits match)
+                // first we need to figure out the condition for branch
+                br_cond = |(instr_nzp & nzp);
+                if (br_cond) begin
+                    // register file controls
+                    // defaults
+                    // alu controls
+                    alu_control = 2'd0; // addition
+                    alu_src_a_control = 1; // PC + 1
+                    alu_src_b_control = 2; // PCoffset9
+                    // data memory controls
+                    // pc next controls
+                    pc_next_control = 2; // alu_result
+                end
+                else begin
+                    // defaults
+                    // pc next controls
+                    pc_next_control = 1; // PC + 1
+                end
                 end
         endcase
     end
