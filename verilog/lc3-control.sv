@@ -9,6 +9,12 @@
 // we can remove some unnecessary control signals
 // but lets ignore that for now
 
+// the main job of the control unit 
+// is to output the proper control signals
+// based on the instruction or opcode
+// this controls the flow of data, alu operation
+// and pc_next value
+
 module lc3_control (
     input logic [3:0] opcode,
     input logic instr5, input logic instr11,
@@ -34,7 +40,7 @@ module lc3_control (
     output logic nzp_we,
     output logic nzp_data_control,
     // pc next control signal
-    output logic pc_next_control
+    output logic [1:0] pc_next_control
 );
     assign pc_plus_1 = pc + 1;
     always_comb begin
@@ -283,7 +289,17 @@ module lc3_control (
                         pc_next_control = 1; // rd1 or BaseR
                     end
                 end
-            4'b
+            4'b0000:
+                begin
+                // BR
+                // Move to Branch Location 
+                // If nzp is properly set
+                // for now, lets just do this by selecting 
+                // br_addr on pc_next
+                // where br_addr will be determined somewhere else
+                // idk how to better approach this
+                pc_next_control = 3; // Selects br_addr
+                end
         endcase
     end
 
