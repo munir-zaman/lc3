@@ -8,7 +8,11 @@
 // we'll need a parameterized memory module?
 // so we can use the same module for both instruction and data memory
 module lc3 (
-    input logic clk, reset 
+    input logic clk, reset,
+    output logic [15:0] out_alu_result, 
+    output logic [15:0] out_pc,
+    output logic [15:0] out_rd1,
+    output logic [15:0] out_rd2
 );  
 
     // INSTRUCTION FETCH
@@ -253,17 +257,7 @@ module lc3 (
     );
 
     // nzp logic
-
-    always_comb begin
-        if (nzp_we) begin
-            case (nzp_data_control)
-                1'd0:
-                    nzp_data = wd1;
-                default:
-                    nzp_data = wd1;
-            endcase
-        end
-    end
+    assign nzp_data = wd1;
 
     lc3_nzp nzp_register(
         .clk(clk), .reset(reset),
@@ -285,5 +279,10 @@ module lc3 (
                 pc_next = pc_plus_1;
         endcase
     end
+
+    assign out_alu_result = alu_result;
+    assign out_pc = pc;
+    assign out_rd1 = rd1;
+    assign out_rd2 = rd2;
     
 endmodule
