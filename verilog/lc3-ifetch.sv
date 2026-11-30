@@ -2,7 +2,8 @@
 
 module lc3_ifetch (
     input logic clk, reset,
-    input logic [15:0] pc, pc_next,
+    input logic [15:0] pc_next,
+    output logic [15:0] pc,
     output logic [15:0] instr
 );
 
@@ -11,9 +12,9 @@ module lc3_ifetch (
         .pc(pc), .pc_next(pc_next)
     );
 
-    logic [15:0] instr_ra1, instr_ra2, instr_wa1;
     logic instr_re1, instr_re2, instr_we1;
-    logic [15:0] instr_rd1, instr_rd2;
+    logic [15:0] instr_ra1, instr_ra2, instr_wa1;
+    logic [15:0] instr_rd1, instr_rd2, instr_wd1;
 
     assign instr_re1 = 1;
     assign instr_re2 = 0;
@@ -22,6 +23,7 @@ module lc3_ifetch (
     assign instr_ra1 = pc;
     assign instr_ra2 = 0;
     assign instr_wa1 = 0;
+    assign instr_wd1 = 0;
 
     lc3_mem instr_memory(
         .clk(clk), .reset(reset), 

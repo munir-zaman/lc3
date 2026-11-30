@@ -34,7 +34,7 @@ module lc3 (
     logic [2:0] instr_nzp;
     assign opcode = instr[15:12];
     assign instr11 = instr[11]; instr5 = instr[5];
-    assign instr_nzp = instr[11:9]
+    assign instr_nzp = instr[11:9];
 
     // dr, sr, sr1, sr2, imm5, PCoffset9, PCoffset11, offset6, BaseR
     logic [2:0] dr, sr, sr1, sr2, BaseR;
@@ -58,24 +58,24 @@ module lc3 (
     assign _PCoffset11 = instr[10:0];
 
     // sign extend the temp values
-    .sign_extend #(
+    sign_extend #(
         .input_width(5), .output_width(16)
     ) sext_imm5 (
         .a(_imm5), .ext_a(imm5)
     );
-    .sign_extend #(
+    sign_extend #(
         .input_width(6), .output_width(16)
-    ) sext_imm5 (
+    ) sext_offset6(
         .a(_offset6), .ext_a(offset6)
     );
-    .sign_extend #(
+    sign_extend #(
         .input_width(9), .output_width(16)
-    ) sext_imm5 (
+    ) sext_PCoffset9 (
         .a(_PCoffset9), .ext_a(PCoffset9)
     );
-    .sign_extend #(
+    sign_extend #(
         .input_width(11), .output_width(16)
-    ) sext_imm5 (
+    ) sext_PCoffset11 (
         .a(_PCoffset11), .ext_a(PCoffset11)
     );
 
@@ -127,7 +127,7 @@ module lc3 (
         .data_re1(data_re1), .data_re2(data_re2), .data_we1(data_we1), 
         .data_ra1_control(data_ra1_control), .data_ra2_control(data_ra2_control),
         .data_wa1_control(data_wa1_control), .data_wd1_control(data_wd1_control),
-        .nzp_we(nzp_we), .nzp_data_control(.nzp_data_control), 
+        .nzp_we(nzp_we), .nzp_data_control(nzp_data_control), 
         .pc_next_control(pc_next_control)
     );
 
@@ -248,7 +248,7 @@ module lc3 (
         .clk(clk), .reset(reset), 
         .re1(data_re1), .re2(data_re2), .we1(data_we1),
         .ra1(data_ra1), .ra2(data_ra2), .wa1(data_wa1),
-        .wd1(data_wd1)
+        .wd1(data_wd1), .rd1(data_rd1), .rd2(data_rd2)
     );
 
     // nzp logic
@@ -264,7 +264,7 @@ module lc3 (
         end
     end
 
-    lc3_nzp nzp(
+    lc3_nzp nzp_register(
         .clk(clk), .reset(reset),
         .nzp_we(nzp_we), .nzp_data(nzp_data), 
         .nzp(nzp)

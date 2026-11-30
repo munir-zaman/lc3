@@ -21,13 +21,13 @@ module lc3_nzp (
         else begin
             if (nzp_we) begin
                 if (nzp_data[15] == 1) begin
-                    nzp[2] <= 1; // N
+                    nzp <= 3'b100; // N
                 end
                 if (nzp_data == 0) begin
-                    nzp[1] <= 1; // Z
+                    nzp <= 3'b010; // Z
                 end
                 if (nzp_data != 0 && nzp_data[15] != 1) begin
-                    nzp[0] <= 1; // P
+                    nzp <= 3'b001; // P
                 end
             end
         end
