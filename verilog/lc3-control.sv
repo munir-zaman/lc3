@@ -32,7 +32,9 @@ module lc3_control (
     output logic data_wd1_control,
     // nzp control signals
     output logic nzp_we,
-    output logic nzp_data_control
+    output logic nzp_data_control,
+    // pc next control signal
+    output logic pc_next_control
 );
     assign pc_plus_1 = pc + 1;
     always_comb begin
@@ -49,6 +51,8 @@ module lc3_control (
         data_wa1_control = 0; data_wd1_control = 0;
 
         nzp_we = 0; nzp_data_control = 0;
+
+        pc_next_control = 0;
 
         case (opcode)
             // arithmetic instructions
@@ -236,8 +240,30 @@ module lc3_control (
             4'b1100:
                 begin
                 // JMP
-                // how do we do this?
-                // how should the program counter interface work
+                // select BaseR as pc_next
+                // register file controls
+                re1 = 1; re2 = 0; we1 = 0;
+                ra1_control = 0; // SR1 or BaseR
+                // pc next controls
+                pc_next_control = 1; // rd1 or BaseR
+                end
+            4'b0100:
+                begin
+                // JSR
+                // write PC+1 to R7
+                // pc_next = PC + 1 + PCoffset11
+                // register file controls
+                re1 = 0; re2 = 0; we1 = 1;
+                wa1_control = 1; // hard wired to R7 or 111
+                wd1_control = 3; // PC + 1
+                // alu controls
+                alu_control = 2'd0; // addition
+                alu_src_a_control = 1; // PC + 1
+                alu_src_b_control = 4; // PCoffset11
+                // data memory controls
+                // defaults
+                // pc next controls
+                pc_next_control = 2; // alu_result
                 end
         endcase
     end
