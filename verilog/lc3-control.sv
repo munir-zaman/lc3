@@ -6,6 +6,9 @@
 // since everything happens in one cycle
 // so we dont need any clk signals as input 
 
+// we can remove some unnecessary control signals
+// but lets ignore that for now
+
 module lc3_control (
     input logic [3:0] opcode,
     input logic instr5,
@@ -16,17 +19,20 @@ module lc3_control (
     output logic ra1_control,
     output logic ra2_control,
     output logic wa1_control,
-    output logic wd1_control,
+    output logic [1:0] wd1_control,
     // alu controls
     output logic [1:0] alu_control,
     output logic alu_src_a_control,
-    output logic alu_src_b_control,
+    output logic [1:0] alu_src_b_control,
     // data memory controls
     output logic data_re1, data_re2, data_we1,
     output logic data_ra1_control,
     output logic data_ra2_control,
     output logic data_wa1_control,
-    output logic data_wd1_control
+    output logic data_wd1_control,
+    // nzp control signals
+    output logic nzp_we,
+    output logic nzp_data_control
 );
     assign pc_plus_1 = pc + 1;
     always_comb begin
@@ -37,9 +43,12 @@ module lc3_control (
 
         alu_control = 0;
         alu_src_a_control = 0; alu_src_b_control = 0;
+
         data_re1 = 0; data_re2 = 0; data_we1 = 0;
         data_ra1_control = 0; data_ra2_control = 0;
         data_wa1_control = 0; data_wd1_control = 0;
+
+        nzp_we = 0; nzp_data_control = 0;
 
         case (opcode)
             // arithmetic instructions
@@ -60,6 +69,9 @@ module lc3_control (
                 alu_src_b_control = instr5 ? 1 : 0;
                 // data controls
                 // default values
+                // nzp controls
+                nzp_we = 1;
+                nzp_data_control = 0; // DR or wd1
                 end
             4'b0101:
                 begin
@@ -78,6 +90,9 @@ module lc3_control (
                 alu_src_b_control = instr5 ? 1 : 0;
                 // data controls
                 // default values
+                // nzp controls
+                nzp_we = 1;
+                nzp_data_control = 0; // DR or wd1
                 end
             4'b1001:
                 begin
@@ -92,6 +107,9 @@ module lc3_control (
                 alu_src_a_control = 0; // rd1
                 // data controls
                 // default values
+                // nzp controls
+                nzp_we = 1;
+                nzp_data_control = 0; // DR or wd1
                 end
             // Load instructions
             4'b0010:
@@ -108,6 +126,9 @@ module lc3_control (
                 // data memory controls
                 data_re1 = 1; data_re2 = 0; data_we1 = 0;
                 data_ra1_control = 0; // alu_result
+                // nzp controls
+                nzp_we = 1;
+                nzp_data_control = 0; // DR or wd1
                 end
             4'b0110:
                 begin
@@ -124,6 +145,9 @@ module lc3_control (
                 // data memory controls
                 data_re1 = 1; data_re2 = 0; data_we1 = 0;
                 data_ra1_control = 0; // alu_result
+                // nzp controls
+                nzp_we = 1;
+                nzp_data_control = 0; // DR or wd1
                 end
             4'b1010:
                 begin
@@ -140,6 +164,9 @@ module lc3_control (
                 data_re1 = 1; data_re2 = 1; data_we1 = 0;
                 data_ra1_control = 0; // alu_result
                 data_ra2_control = 0; // data_rd1
+                // nzp controls
+                nzp_we = 1;
+                nzp_data_control = 0; // DR or wd1
                 end
             4'b1110:
                 begin
@@ -154,6 +181,9 @@ module lc3_control (
                 alu_src_b_control = 2; // PCoffset9
                 // data memory controls
                 // defaults
+                // nzp controls
+                nzp_we = 1;
+                nzp_data_control = 0; // DR or wd1
                 end
             // Store instructions
             4'b0011:
