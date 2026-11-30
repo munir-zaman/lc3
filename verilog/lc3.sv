@@ -76,7 +76,15 @@ module lc3 (
         .a(_PCoffset11), .ext_a(PCoffset11)
     );
 
-    // NZP
+    // definitions
+    // rf
+    logic [2:0] ra1, ra2, wa1;
+    logic [15:0] rd1, rd2, wd1;
+    // alu
+    logic [15:0] alu_src_a, alu_src_b;
+    logic [15:0] alu_result;
+    // nzp
+    logic [15:0] nzp_data; 
     logic [2:0] nzp;
 
     // CONTROL UNIT
@@ -116,14 +124,6 @@ module lc3 (
         .nzp_we(nzp_we), .nzp_data_control(.nzp_data_control), 
         .pc_next_control(pc_next_control)
     );
-
-    // definitions
-    // rf
-    logic [2:0] ra1, ra2, wa1;
-    logic [15:0] rd1, rd2, wd1;
-    // alu
-    logic [15:0] alu_src_a, alu_src_b;
-    logic [15:0] alu_result;
 
     // REGISTER FILE
 
@@ -200,6 +200,25 @@ module lc3 (
         .alu_control(alu_control),
         .alu_src_a(alu_src_a), .alu_src_b(alu_src_b),
         .alu_result(alu_result)
+    );
+
+    // nzp logic
+
+    always_comb begin
+        if (nzp_we) begin
+            case (nzp_data_control)
+                1'd0:
+                    nzp_data = wd1;
+                default:
+                    nzp_data = wd1;
+            endcase
+        end
+    end
+
+    lc3_nzp nzp(
+        .clk(clk), .reset(reset),
+        .nzp_we(nzp_we), .nzp_data(nzp_data), 
+        .nzp(nzp)
     );
 
     // PC Next Logic
