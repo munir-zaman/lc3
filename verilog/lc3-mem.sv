@@ -14,7 +14,7 @@ module lc3_mem (
     integer i;
     always_ff @( posedge clk, posedge reset ) begin
         if (reset) begin
-            for (int i = 0; i < 65536; i = i + 1) mem[i] = 0;
+            for (int i = 0; i < 65536; i = i + 1) mem[i] <= 0;
         end
         else begin
             if (we1) begin

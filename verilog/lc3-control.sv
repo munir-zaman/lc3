@@ -315,7 +315,7 @@ module lc3_control (
                 else begin
                     // defaults
                     // pc next controls
-                    pc_next_control = 1; // PC + 1
+                    pc_next_control = 0; // PC + 1
                 end
                 end
         endcase

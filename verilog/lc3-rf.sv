@@ -13,17 +13,17 @@ module lc3_rf (
     input logic clk, reset,                        // we need a clk :P
     input logic re1,                               // read enable 1
     input logic re2,                               // read enable 2
-    input logic [`RADDR_WIDTH-1:0] ra1,            // read address 1
-    input logic [`RADDR_WIDTH-1:0] ra2,            // read address 2
+    input logic [2:0] ra1,            // read address 1
+    input logic [2:0] ra2,            // read address 2
     input logic we1,                               // write enable 1
-    input logic [`RADDR_WIDTH-1:0] wa1,            // write address 1 
-    input logic [`WIDTH-1:0] wd1,                  // write data 1
-    output logic [`WIDTH-1:0] rd1,                 // read data 1
-    output logic [`WIDTH-1:0] rd2                  // read data 2
+    input logic [2:0] wa1,            // write address 1 
+    input logic [15:0] wd1,                  // write data 1
+    output logic [15:0] rd1,                 // read data 1
+    output logic [15:0] rd2                  // read data 2
 );
 
     // rf is just a big ass array
-    logic [`WIDTH-1:0] rf[RF_SIZE-1:0];
+    logic [15:0] rf[7:0];
 
     // write on next clock edge
     // so current data is un-modified 

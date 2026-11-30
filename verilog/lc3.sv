@@ -33,7 +33,8 @@ module lc3 (
     logic instr5, instr11;
     logic [2:0] instr_nzp;
     assign opcode = instr[15:12];
-    assign instr11 = instr[11]; instr5 = instr[5];
+    assign instr11 = instr[11]; 
+    assign instr5 = instr[5];
     assign instr_nzp = instr[11:9];
 
     // dr, sr, sr1, sr2, imm5, PCoffset9, PCoffset11, offset6, BaseR
@@ -116,7 +117,7 @@ module lc3 (
     logic [1:0] pc_next_control;
 
     // this is awful 0_0
-    .lc3_control control_unit(
+    lc3_control control_unit(
         .opcode(opcode), .instr5(instr5), .instr11(instr11),
         .nzp(nzp), .instr_nzp(instr_nzp), 
         .re1(re1), .re2(re2), .we1(we1), 
