@@ -8,6 +8,8 @@ module lc3 (
     input logic clk, reset 
 );  
 
+    // INSTRUCTION FETCH
+
     // pc and instr
     logic [15:0] pc, pc_next;
     logic [15:0] instr;
@@ -18,6 +20,8 @@ module lc3 (
         .pc(pc), .pc_next(pc_next), 
         .instr(instr)
     );
+
+    // INSTRUCTION DECODE
 
     // fetch opcode and other parts of the instr
     logic [3:0] opcode;
@@ -63,15 +67,48 @@ module lc3 (
         .a(_PCoffset11), .ext_a(PCoffset11)
     );
 
+    // NZP
+    logic [2:0] nzp;
+
+    // CONTROL UNIT
+
     // control signals for rf
     logic re1, re2, we1;
     logic ra1_control, ra2_control, wa1_control;
     logic [1:0] wd1_control;
-
     // control signals for alu
     logic [1:0] alu_control;
     logic alu_src_a_control;
     logic [2:0] alu_src_b_control;
+    // control signals for data memory
+    logic data_re1, data_re2, data_we1;
+    logic data_ra1_control;
+    logic data_ra2_control;
+    logic data_wa1_control;
+    logic data_wd1_control;
+    // control signals for nzp
+    logic nzp_we;
+    logic nzp_data_control;
+    // control signals for pc next
+    logic [1:0] pc_next_control;
+
+    // this is awful 0_0
+    .lc3_control control_unit(
+        .opcode(opcode), .instr5(instr5), .instr11(instr11),
+        .nzp(nzp), .instr_nzp(instr_nzp), 
+        .re1(re1), .re2(re2), .we1(we1), 
+        .ra1_control(ra1_control), .ra2_control(ra2_control), 
+        .wa1_control(wa1_control), .wd1_control(wd1_control),
+        .alu_control(alu_control), .alu_src_a_control(alu_src_a_control), 
+        .alu_src_b_control(alu_src_b_control), 
+        .data_re1(data_re1), .data_re2(data_re2), .data_we1(data_we1), 
+        .data_ra1_control(data_ra1_control), .data_ra2_control(data_ra2_control),
+        .data_wa1_control(data_wa1_control), .data_wd1_control(data_wd1_control),
+        .nzp_we(nzp_we), .nzp_data_control(.nzp_data_control), 
+        .pc_next_control(pc_next_control)
+    );
+
+    // REGISTER FILE
 
     // instantiate rf
     logic [2:0] ra1, ra2, wa1;
@@ -82,6 +119,9 @@ module lc3 (
         .ra1(ra1), .ra2(ra2), .wa1(wa1),
         .rd1(rd1), .rd2(rd2), .wd1(wd1)
     );
+
+    // ALU
+
 
     // instantiate alu
     logic [15:0] alu_src_a, alu_src_b;
