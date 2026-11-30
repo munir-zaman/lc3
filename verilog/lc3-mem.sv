@@ -5,6 +5,7 @@
 // total memory cells is 2^16 = 65536
 module lc3_mem (
     input logic clk, reset,
+    input logic re1, re2, we1,
     input logic [15:0] ra1, ra2, wa1, wd1,
     output logic [15:0] rd1, rd2
 );
