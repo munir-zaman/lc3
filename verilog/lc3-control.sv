@@ -63,7 +63,7 @@ module lc3_control (
 
         nzp_we = 0; nzp_data_control = 0;
 
-        pc_next_control = 0;
+        pc_next_control = 0; br_cond = 0;
 
         case (opcode)
             // arithmetic instructions
