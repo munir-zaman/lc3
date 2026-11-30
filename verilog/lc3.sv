@@ -86,6 +86,9 @@ module lc3 (
     // nzp
     logic [15:0] nzp_data; 
     logic [2:0] nzp;
+    // data memory
+    logic [15:0] data_ra1, data_ra2, data_wa1;
+    logic [15:0] data_rd1, data_rd2, data_wd1;
 
     // CONTROL UNIT
 
@@ -200,6 +203,49 @@ module lc3 (
         .alu_control(alu_control),
         .alu_src_a(alu_src_a), .alu_src_b(alu_src_b),
         .alu_result(alu_result)
+    );
+
+    // Data Memory
+
+    always_comb begin
+        case (data_ra1_control)
+            1'b0:
+                data_ra1 = alu_result;
+            default:
+                data_ra1 = alu_result;
+        endcase
+
+        case (data_ra2_control)
+            1'b0:
+                data_ra2 = data_rd1;
+            default:
+                data_ra2 = data_rd1;
+        endcase
+
+        case (data_wa1_control)
+            1'b0:
+                data_wa1 = alu_result;
+            1'b1:
+                data_wa1 = data_rd1;
+            default:
+                data_wa1 = alu_result;
+        endcase
+
+        case (data_wd1_control)
+            1'b0:
+                data_wd1 = rd1;
+            1'b1:
+                data_wd1 = rd2;
+            default:
+                data_wd1 = rd1;
+        endcase
+    end
+
+    lc3_mem data_memory(
+        .clk(clk), .reset(reset), 
+        .re1(data_re1), .re2(data_re2), .we1(data_we1),
+        .ra1(data_ra1), .ra2(data_ra2), .wa1(data_wa1),
+        .wd1(data_wd1)
     );
 
     // nzp logic
