@@ -11,7 +11,7 @@ module lc3 (
     // INSTRUCTION FETCH
 
     // pc and instr
-    logic [15:0] pc, pc_next;
+    logic [15:0] pc, pc_next, pc_plus_1;
     logic [15:0] instr;
 
     // just a high level wrapper around pc and instr memory
@@ -20,6 +20,8 @@ module lc3 (
         .pc(pc), .pc_next(pc_next), 
         .instr(instr)
     );
+
+    assign pc_plus_1 = pc + 1;
 
     // INSTRUCTION DECODE
 
@@ -108,11 +110,52 @@ module lc3 (
         .pc_next_control(pc_next_control)
     );
 
-    // REGISTER FILE
-
-    // instantiate rf
+    // definitions
+    // rf
     logic [2:0] ra1, ra2, wa1;
     logic [15:0] rd1, rd2, wd1;
+    // alu
+    logic [15:0] alu_src_a, alu_src_b;
+    logic [15:0] alu_result;
+
+    // REGISTER FILE
+
+    always_comb begin
+        case (ra1_control)
+            1'b0:
+                ra1 = sr1;
+            1'b1:
+                ra1 = sr;
+        endcase
+
+        case (ra2_control) 
+            1'b0:
+                ra2 = sr2;
+            1'b1:
+                ra2 = sr;
+        endcase
+
+        case (wa1_control) 
+            1'b0:
+                wa1 = dr;
+            1'b1:
+                wa1 = 3'b111; // R7 -> 3'b111
+        endcase
+
+        case (wd1_control) 
+            2'd0:
+                wd1 = alu_result;
+            2'd1:
+                wd1 = data_rd1;
+            2'd2:
+                wd1 = data_rd2;
+            2'd3:
+                wd1 = pc_plus_1;
+            default:
+                wd1 = alu_result;
+        endcase
+    end
+
     lc3_rf rf(
         .clk(clk), .reset(reset),
         .re1(re1), .re2(re2), .we1(we1),
@@ -122,10 +165,29 @@ module lc3 (
 
     // ALU
 
+    always_comb begin
+        case (alu_src_a_control)
+            1'b0:
+                alu_src_a = rd1;
+            1'b1:
+                alu_src_a = pc_plus_1;
+        endcase
 
-    // instantiate alu
-    logic [15:0] alu_src_a, alu_src_b;
-    logic [15:0] alu_result;
+        case (alu_src_b_control)
+            3'd0:
+                alu_src_b = rd2;
+            3'd1:
+                alu_src_b = imm5;
+            3'd2:
+                alu_src_b = PCoffset9;
+            3'd3:
+                alu_src_b = offset6;
+            3'd4:
+                alu_src_b = PCoffset11;
+            default:
+                alu_src_b = rd2;
+        endcase
+    end
 
     lc3_alu alu(
         .alu_control(alu_control),
