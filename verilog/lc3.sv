@@ -4,6 +4,9 @@
 
 // I HAVE OFFICIALLY LOST THE PLOT :P
 // BUT WE CARRY ON
+
+// we'll need a parameterized memory module?
+// so we can use the same module for both instruction and data memory
 module lc3 (
     input logic clk, reset 
 );  
