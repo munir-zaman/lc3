@@ -1,3 +1,4 @@
 - [x] ALU + Register File
+- [x] Control Unit
+- [ ] Instruction and Data Memory
 - [ ] PC + Instruction Fetch
-- [ ] Control Unit

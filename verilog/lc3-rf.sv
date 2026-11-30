@@ -10,16 +10,16 @@
 `define RADDR_WIDTH 3
 `define RF_SIZE 8
 module lc3_rf (
-    input logic clk,                                // we need a clk :P
-    input logic re1,                                // read enable 1
-    input logic re2,                                // read enable 2
-    input logic [`RADDR_WIDTH-1:0] raddr1,          // read address 1
-    input logic [`RADDR_WIDTH-1:0] raddr2,          // read address 2
-    input logic we1,                                // write enable 1
-    input logic [`RADDR_WIDTH-1:0] waddr1,          // write address 1 
-    input logic [`WIDTH-1:0] wd1,                   // write data 1
-    output logic [`WIDTH-1:0] rd1,                  // read data 1
-    output logic [`WIDTH-1:0] rd2                   // read data 2
+    input logic clk, reset,                        // we need a clk :P
+    input logic re1,                               // read enable 1
+    input logic re2,                               // read enable 2
+    input logic [`RADDR_WIDTH-1:0] ra1,            // read address 1
+    input logic [`RADDR_WIDTH-1:0] ra2,            // read address 2
+    input logic we1,                               // write enable 1
+    input logic [`RADDR_WIDTH-1:0] wa1,            // write address 1 
+    input logic [`WIDTH-1:0] wd1,                  // write data 1
+    output logic [`WIDTH-1:0] rd1,                 // read data 1
+    output logic [`WIDTH-1:0] rd2                  // read data 2
 );
 
     // rf is just a big ass array
@@ -28,14 +28,21 @@ module lc3_rf (
     // write on next clock edge
     // so current data is un-modified 
     // so we can do stuff like R2 <- R2 + R3
-    always_ff @(posedge clk) begin
-        if (we1) begin
-            rf[waddr1] <= wd1;
+    integer i;
+    always_ff @(posedge clk, posedge reset) begin
+        if (reset) begin
+            // https://stackoverflow.com/questions/20356857/how-to-set-all-the-bits-to-be-0-in-a-two-dimensional-array-in-verilog
+            for (i = 0; i < 8; i = i + 1) rf[i] <= 0;
+        end
+        else begin
+            if (we1) begin
+                rf[wa1] <= wd1;
+            end
         end
     end 
 
     // read immediately
-    assign rd1 = re1 ? rf[raddr1] : 0;
-    assign rd2 = re2 ? rf[raddr2] : 0;
+    assign rd1 = re1 ? rf[ra1] : 0;
+    assign rd2 = re2 ? rf[ra2] : 0;
     
 endmodule

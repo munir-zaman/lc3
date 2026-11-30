@@ -1,1 +1,96 @@
 // top level module
+
+// how should the top level module look like
+
+// I HAVE OFFICIALLY LOST THE PLOT :P
+// BUT WE CARRY ON
+module lc3 (
+    input logic clk, reset 
+);  
+
+    // pc and instr
+    logic [15:0] pc, pc_next;
+    logic [15:0] instr;
+
+    // just a high level wrapper around pc and instr memory
+    lc3_ifetch ifetch(
+        .clk(clk), .reset(reset),
+        .pc(pc), .pc_next(pc_next), 
+        .instr(instr)
+    );
+
+    // fetch opcode and other parts of the instr
+    logic [3:0] opcode;
+    logic instr5, instr11;
+    logic [2:0] instr_nzp;
+    opcode = instr[15:12];
+    instr11 = instr[11]; instr5 = instr[5];
+    instr_nzp = instr[11:9]
+
+    // dr, sr, sr1, sr2, imm5, PCoffset9, PCoffset11, offset6, BaseR
+    logic [2:0] dr, sr, sr1, sr2, BaseR;
+    dr = instr[11:9];
+    sr = instr[11:9]; sr1 = instr[8:6]; sr2 = instr[2:0];
+    BaseR = instr[8:6];
+
+    // **sign extended** immediate and offset values
+    logic [15:0] imm5, PCoffset9, PCoffset11, offset6;
+    // temp values
+    logic [4:0] _imm5 = instr[4:0];
+    logic [5:0] _offset6 = instr[5:0];
+    logic [8:0] _PCoffset9 = instr[8:0];
+    logic [10:0] _PCoffset11 = instr[10:0];
+
+    // sign extend the temp values
+    .sign_extend #(
+        .input_width(5), .output_width(16)
+    ) sext_imm5 (
+        .a(_imm5), .ext_a(imm5)
+    );
+    .sign_extend #(
+        .input_width(6), .output_width(16)
+    ) sext_imm5 (
+        .a(_offset6), .ext_a(offset6)
+    );
+    .sign_extend #(
+        .input_width(9), .output_width(16)
+    ) sext_imm5 (
+        .a(_PCoffset9), .ext_a(PCoffset9)
+    );
+    .sign_extend #(
+        .input_width(11), .output_width(16)
+    ) sext_imm5 (
+        .a(_PCoffset11), .ext_a(PCoffset11)
+    );
+
+    // control signals for rf
+    logic re1, re2, we1;
+    logic ra1_control, ra2_control, wa1_control;
+    logic [1:0] wd1_control;
+
+    // control signals for alu
+    logic [1:0] alu_control;
+    logic alu_src_a_control;
+    logic [2:0] alu_src_b_control;
+
+    // instantiate rf
+    logic [2:0] ra1, ra2, wa1;
+    logic [15:0] rd1, rd2, wd1;
+    lc3_rf rf(
+        .clk(clk), .reset(reset),
+        .re1(re1), .re2(re2), .we1(we1),
+        .ra1(ra1), .ra2(ra2), .wa1(wa1),
+        .rd1(rd1), .rd2(rd2), .wd1(wd1)
+    );
+
+    // instantiate alu
+    logic [15:0] alu_src_a, alu_src_b;
+    logic [15:0] alu_result;
+
+    lc3_alu alu(
+        .alu_control(alu_control),
+        .alu_src_a(alu_src_a), .alu_src_b(alu_src_b),
+        .alu_result(alu_result)
+    );
+    
+endmodule
