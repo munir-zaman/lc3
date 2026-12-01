@@ -54,11 +54,6 @@ dkms.conf
 # debug information files
 *.dwo
 
-# svg
+# _exclude_
 
-svg/
-
-# hide tb for now
-
-testbench/
-
+_exclude_/
