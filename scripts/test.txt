@@ -1,0 +1,5 @@
+add r1, r2, #-3
+and r0, r0, r1
+brnz #4
+ldr r2, r5, #-2
+ret

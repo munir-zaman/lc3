@@ -1,3 +1,6 @@
+#!/bin/python3
+import sys
+
 # functions to extract instruction and its arguments 
 get_instr = lambda cmd: cmd.strip().split(None)[0]
 get_args = lambda cmd: [x.lstrip().rstrip() for x in (cmd.strip().removeprefix(get_instr(cmd))).split(",")]
@@ -159,13 +162,13 @@ def machine_code(cmd):
     return instr_map[instr_](instr, args)
 
 if __name__ == "__main__":
-    sample_cmds = [
-        "add r1, r2, #-3",
-        "and r0, r0, r1",
-        "brnz #4",
-        "ldr r2, r5, #-2",
-        "ret",
-    ]
-    for c in sample_cmds:
-        print(f"{c:<20} -> {machine_code(c)}")
+    if len(sys.argv) > 1:
+        file_name = sys.argv[1]
+        instructions = []
+        with open(file_name, "r") as file:
+            instructions = file.readlines()
+
+        for cmd in instructions:
+            print(machine_code(cmd.strip()))
+
 
