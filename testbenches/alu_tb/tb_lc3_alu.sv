@@ -25,6 +25,10 @@ module tb_top;
     );
 
     initial begin
+        $display("Simulation Started");
+        $dumpfile("tb_lc3_alu.vcd");
+        $dumpvars(0, tb_top);
+
         $readmemb("tb_lc3_alu.bin", dut.ifetch.instr_memory.mem);
         clk = 0;
         reset = 0;
@@ -33,11 +37,12 @@ module tb_top;
         #5
         reset = 0;
 
-        $dumpfile("tb_lc3_alu.vcd");
-        $dumpvars(0, tb_top);
-
         #(DURATION)
-        $writememb("output_rf.bin", dut.rf.rf, 0, 7);
+        
+	$writememb("output_rf.bin", dut.rf.rf, 0, 7);
+        $writememb("output_data.bin", dut.data_memory.mem, 0, 63);
+        $writememb("output_instr.bin", dut.ifetch.instr_memory.mem , 0, 63);
+
         $display("Finished!");
         $finish;
     end
