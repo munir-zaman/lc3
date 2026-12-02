@@ -26,10 +26,10 @@ module tb_top;
 
     initial begin
         $display("Simulation Started");
-        $dumpfile("tb_lc3_alu.vcd");
+        $dumpfile("tb_lc3_fib.vcd");
         $dumpvars(0, tb_top);
 
-        $readmemb("tb_lc3_alu.bin", dut.ifetch.instr_memory.mem);
+        $readmemb("tb_lc3_fib.bin", dut.ifetch.instr_memory.mem);
         clk = 0;
         reset = 0;
         #5
